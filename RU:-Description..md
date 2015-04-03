@@ -20,6 +20,7 @@
 ###GPIO
 
 Интерфейс описан [тут](https://github.com/newenclave/ferro-remote/blob/master/include/client-core/interfaces/IGPIO.h). 
+
 На стороне агента работает через sysfs и поэтому вполне может быть повторен при помощи интрефейса FS.
 Поддерживает основные операции для GPIO: export, unexport, установка/чтение значений (value, direction, active_low, edge), отслеживание изменения, если есть поддержка.
 
@@ -27,4 +28,4 @@
 Интерфейс описан [тут](https://github.com/newenclave/ferro-remote/blob/master/include/client-core/interfaces/I2C.h). 
 
 Работает, как и в случае GPIO через sysfs, однако повторить через FS можно только операции чтения/записи, поскольку остальные операции исполняются через ioctl с передачей структур (агент этого пока не поддерживает).
-Основные операции - открытие, закрытие, установка адреса (I2C_SLAVE) чтение, запись байт/слов, вызов процедур (I2C_SMBUS_BLOCK_PROC_CALL)
+Основные операции - открытие, закрытие, установка адреса (I2C_SLAVE) чтение, запись байт/слов/блоков (коды I2C_SMBUS_BYTE_DATA, I2C_SMBUS_WORD_DATA, I2C_SMBUS_BLOCK_DATA), вызов процедур (I2C_SMBUS_BLOCK_PROC_CALL)
