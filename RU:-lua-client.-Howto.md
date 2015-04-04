@@ -98,16 +98,17 @@ function main( argv )
     -- теперь запустим задание 'stop' с задержкой в 10 секунд
     fr.client.event_queue.timer.post( stop, 10, 100 )
     -- + запустим задания для таймера, которые будут 
-    -- писать в консоль.
-    timer( nil, "." ) 
+    -- писать в консоль. 
+    -- для примера установим 1000 миллисекунд 
+    fr.client.event_queue.timer.post( timer, {[2]=1000}, "." ) 
     print( "leave 'main'" )
 end
 ```
 Получим
 ```
  % ./lua_client -s 192.168.3.1:12345 -e examples/eq-timer-sample.lua 
-.
 leave 'main'
+.
 ..
 ...
 ....
@@ -116,7 +117,6 @@ leave 'main'
 .......
 ........
 .........
-..........
 stop
 
 ```
