@@ -128,8 +128,71 @@ stop
 События, которые приходят извне. Каждое событие имеет имя. По этому имени на событие можно сделать подписку.
 Например имеются в модулях для работы с файлами ("on_pollin"), GPIO ("on_changed") и консолью ("on_read"). Модуль (а если говорить в рамках lua -- таблица из `fr.client`) имеет 2 вызова, которые работают с подпиской на события. `events` - возвращает таблицу с именами событий и состоянием подписки на них. `subscribe` - производит подписку на событие, либо отписку.
 
-События консоли - это ввод данных в stdin клиента. 
-/////// TODO
+События консоли - это ввод данных в stdin клиента. В условиях работы с очередью нельзя надолго задерживать текущий вызов, потому как это приведет к задержке исполнения следующих. А нам это не нужно. Поэтому логичнее заставить систему говорить клиенту, что у нее есть некоторые данные, полученные из консоли. 
+
+####fr.client.console.events, fr.client.console.subscribe
+
+Вызов `fr.client.console.events` покажет текущее состояние подписки на событие.
+```lua
+   fr.print( fr.client.console.events( ), "\n" ) 
+```
+```
+{ on_read={  } }
+```
+Пустая таблица говорит о том, что подписки нет. Теперь подпишемся на событие:
+```lua
+fr.client.console.subscribe( "on_read", function( ) print( "data ready!" ) end )
+fr.print( fr.client.console.events( ), "\n" ) 
+```
+Теперь получим: 
+```
+{ on_read={ call=ref[function]@0x1221c08:4 } }
+```
+Кроме поля `call` в таблице может быть таблица `argv`, которая содержит параметры, которые переданы в качестве параметров в событие. Эти параметры, в последствии будет переданы в событие. 
+
+```lua
+fr.client.console.subscribe( "on_read", function( ) print( "data ready!" ) end, "Hello!", 1000 )
+fr.print( fr.client.console.events( ), "\n" ) 
+```
+Вывод. 
+```
+{ on_read={ call=ref[function]@0x203ec08:6, argv={ 1=Hello!, 2=100 } } }
+```
+Теперь будем читать консоль и повторять то, что было передано.
+```lua
+-- ссылка для удобства
+con = fr.client.console
+
+function main( ) 
+    -- обработчик
+    local function console_reader( data )
+	print( "Got:", data.data )
+    end
+    fr.run( )
+    con.subscribe( "on_read", console_reader )
+end
+```
+тут при возникновении события вызыается console_reader, в который передается таблица, содержащие данные (поле `data`) либо ошибку (поле `error`)
+
+Теперь при чтении консоли мы не задерживаем исполнение основного скрипта и рядом могут работать, например, таймеры, либо обработка других событий.
+
+Исполним lua код: 
+```lua
+con = fr.client.console
+
+function main( ) 
+    local function console_reader( data )
+	local f, e = load( "return "..data.data )
+	if f then 
+	    print( "result: ", f( ) )
+	else 
+	    print( "error: ", e )
+	end
+    end
+    fr.run( )
+    con.subscribe( "on_read", console_reader )
+end
+```
 
 ###OS
 
