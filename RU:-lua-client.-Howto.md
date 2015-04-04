@@ -62,7 +62,7 @@ end
 ```
 
 ```
-% ./lua_client -s 192.168.3.1:12345 -e examples/eq-sample.lua
+% ./lua_client -e examples/eq-sample.lua
 leave 'main'
 stop
 ```
@@ -110,7 +110,7 @@ end
 ```
 Получим
 ```
- % ./lua_client -s 192.168.3.1:12345 -e examples/eq-timer-sample.lua 
+ % ./lua_client -e examples/eq-timer-sample.lua 
 leave 'main'
 .
 ..
@@ -194,7 +194,7 @@ function main( )
 end
 ```
 ```
- % ./lua_client -s 192.168.3.1:12345 -e examples/console-events.lua
+ % ./lua_client -e examples/console-events.lua
 100+200
 result: 	300
 math.sin(30)
