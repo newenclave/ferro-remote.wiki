@@ -193,6 +193,16 @@ function main( )
     con.subscribe( "on_read", console_reader )
 end
 ```
+```
+ % ./lua_client -s 192.168.3.1:12345 -e examples/console-events.lua
+100+200
+result: 	300
+math.sin(30)
+result: 	-0.98803162409286
+1 + test
+[string "return 1 + test..."]:1: attempt to perform arithmetic on a nil value (global 'test')
+
+```
 
 ###OS
 
