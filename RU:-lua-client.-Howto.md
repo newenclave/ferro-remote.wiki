@@ -72,6 +72,10 @@ stop
 
 Переделав первый пример:
 ```lua
+-- сделам ссылку, чтоб не писать каждый раз
+eqt = fr.client.event_queue.timer 
+
+-- функция остановки
 function stop( code )
     print( "stop" )
     -- завершим очередь
@@ -88,7 +92,7 @@ function timer( err, hello )
     else 
         -- выведем параметр, запустим таймер на 1 секунду снова
         print( hello )	
-        fr.client.event_queue.timer.post( timer, 1, hello.."." )
+        eqt.post( timer, 1, hello.."." )
     end
 end
 
@@ -96,11 +100,11 @@ function main( argv )
     -- как и прежде запустим очередь
     fr.run( ) 
     -- теперь запустим задание 'stop' с задержкой в 10 секунд
-    fr.client.event_queue.timer.post( stop, 10, 100 )
+    eqt.post( stop, 10, 100 )
     -- + запустим задания для таймера, которые будут 
     -- писать в консоль. 
     -- для примера установим 1000 миллисекунд 
-    fr.client.event_queue.timer.post( timer, {[2]=1000}, "." ) 
+    eqt.post( timer, {[2]=1000}, "." ) 
     print( "leave 'main'" )
 end
 ```
