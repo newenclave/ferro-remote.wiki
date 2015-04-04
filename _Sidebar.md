@@ -1,1 +1,0 @@
-[fr.client](https://github.com/newenclave/ferro-remote/wiki/RU:-lua-client.-Howto#frclient)
