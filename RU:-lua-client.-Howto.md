@@ -59,21 +59,76 @@ function main( argv )
 
     print( "leave 'main'" )
 end
-
 ```
+
 ```
 % ./lua_client -s 192.168.3.1:12345 -e examples/eq-sample.lua
 leave 'main'
 stop
 ```
+####event_queue.timer.post
 
+Вызов аналогичен предыдущему, но в качестве 2 параметра принимает промежуток времени, через который должен быть сделан вызов. То есть функция, переданная в event_queue.timer.post будет исполнена не раньше, чем через указанный интервал. Интервал может быть задан числом либо таблицей. В первом случае это будут секунды. Во втором: { [1] = секунды, [2] = миллисекунды, [3] = микросекунды }
+
+Переделав первый пример:
+```lua
+function stop( code )
+    print( "stop" )
+    -- завершим очередь
+    fr.exit( code ) 
+end
+
+-- функция, которая будет вызываться таймером
+-- в качестве первого параметра функция всегда принимает 
+-- значение ошибки, если таковая произошла
+-- err == nil, если все в порядке.
+function timer( err, hello )
+    if err then 
+        print( "timer cancelled" )
+    else 
+        -- выведем параметр, запустим таймер на 1 секунду снова
+        print( hello )	
+        fr.client.event_queue.timer.post( timer, 1, hello.."." )
+    end
+end
+
+function main( argv )
+    -- как и прежде запустим очередь
+    fr.run( ) 
+    -- теперь запустим задание 'stop' с задержкой в 10 секунд
+    fr.client.event_queue.timer.post( stop, 10, 100 )
+    -- + запустим задания для таймера, которые будут 
+    -- писать в консоль.
+    timer( nil, "." ) 
+    print( "leave 'main'" )
+end
+```
+Получим
+```
+ % ./lua_client -s 192.168.3.1:12345 -e examples/eq-timer-sample.lua 
+.
+leave 'main'
+..
+...
+....
+.....
+......
+.......
+........
+.........
+..........
+stop
+
+```
 ###OS
 
 **fr.client.os.system( "command" )** исполняет shell команду на системе с агентом.
 
 Пример:
-> % ./lua_client -s 192.68.3.1:12345 -e examples/os-system.lua -p"echo Hello, world"
-> передаем в скрипт 1 параметр-строку "echo Hello, world"
+``` 
+% ./lua_client -s 192.68.3.1:12345 -e examples/os-system.lua -p"echo Hello, world"
+#передаем в скрипт 1 параметр-строку "echo Hello, world"
+```
 
 ```lua
 --- makes system( "command" ) on the target system
