@@ -1,5 +1,7 @@
 ####Тут некоторые примеры работы с lua_client.
 
+Предполагается, что, например на 192.168.3.1:12345 агент. В моем случае это virt2real.
+
 ###Таблица fr
 
 Главная таблица, которая экспортируется в машину lua, называется fr. Все остальные функции находятся в это таблице или в таблицах, которые, опять же, принадлежат fr.
@@ -16,4 +18,44 @@ fr.print( {1, 2, 3, 4} )
 table: 0xc4c9c0
 { 1=1, 2=2, 3=3, 4=4 }
 ```
+
+##fr.client
+
+Таблица, в которой находятся вызовы для работы с агентом, разложенные по свои таблицам. 
+
+Таблица с описанием содержимого fr.client
+
+| таблица|описание| 
+|----------|:-------------:|
+|**os**| вызов system на удаленной системе|    
+|**fs**| работа с файловой системой|
+|**fs.file**| работа с файлами |
+|**smbus**| работа с i2c |
+|**gpio**| работа с gpio |
+
+###OS
+
+**fr.client.os.system( "command" )** исполняет shell команду на системе с агентом.
+
+Пример:
+> % ./lua_client -s 192.68.3.1:12345 -e examples/os-system.lua -p"echo Hello, world"
+> передаем в скрипт 1 параметр-строку "echo Hello, world"
+
+```lua
+--- makes system( "command" ) on the target system
+
+function main( argv )
+    for i, v in pairs(argv) do
+	fr.print( "Call system '", v, "' ... " )
+	local res, err = fr.client.os.system( v )
+	if err then 
+	    fr.print( "error: ", err )
+	else 
+	    fr.print( "return ", res )
+	end
+	print( ) -- new line
+    end
+end
+```
+
 
