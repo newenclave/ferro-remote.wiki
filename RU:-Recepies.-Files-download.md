@@ -3,6 +3,8 @@
 ###Способ 1 
 
 ```lua
+fs   = fr.client.fs
+file = fs.file
 
 function main( argv )
 	
@@ -13,8 +15,6 @@ function main( argv )
         out = "pulled.file"
     end	
 
-    local fs   = fr.client.fs
-    local file = fs.file
     local f, e = file.open( path, "rb" )
     local out, eout = io.open( out, "wb" )
     if f and out then
